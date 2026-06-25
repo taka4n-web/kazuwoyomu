@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>数の読み書き練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF3E2;
+    --ink:#5B4636;
+    --ink-soft:#8C7355;
+    --coral:#F08A6B;
+    --coral-d:#D96A4B;
+    --mint:#9CCFB6;
+    --mint-d:#6FB294;
+    --soda:#A9C9E8;
+    --soda-d:#7FA9D4;
+    --butter:#F6D376;
+    --butter-d:#E6BC44;
+    --milk:#FFFDF4;
+    --shadow:rgba(91,70,54,.18);
+    --line:#E7D9BE;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body{ min-height:100%; }
+  body{
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDGothic","Yu Gothic",sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    background-image:radial-gradient(rgba(91,70,54,.05) 1px, transparent 1.5px);
+    background-size:26px 26px;
+    padding:16px 12px 40px;
+    display:flex; justify-content:center;
+  }
+  button,input{ font-family:inherit; color:inherit; }
+
+  .app{ width:100%; max-width:680px; }
+
+  .wobble{
+    border:3.5px solid var(--ink);
+    border-radius:255px 18px 225px 18px / 18px 225px 18px 255px;
+    background:var(--milk);
+    box-shadow:3px 4px 0 var(--shadow);
+  }
+  .wobble2{
+    border:3.5px solid var(--ink);
+    border-radius:22px 255px 22px 225px / 225px 22px 255px 22px;
+    background:var(--milk);
+    box-shadow:3px 4px 0 var(--shadow);
+  }
+
+  /* ヘッダー */
+  header{
+    display:flex; align-items:center; gap:12px;
+    margin-bottom:14px; padding:14px 18px;
+  }
+  header .titles{ flex:1 1 auto; line-height:1.2; }
+  header h1{ font-size:26px; font-weight:900; letter-spacing:1px; }
+  header .sub{ margin-top:3px; font-size:14px; font-weight:700; color:var(--ink-soft); }
+
+  /* マスコット */
+  .mascot{ position:relative; width:58px; height:58px; flex:0 0 auto; }
+  .mascot .face{
+    width:58px; height:58px; border-radius:50%;
+    background:var(--butter); border:3.5px solid var(--ink);
+    box-shadow:2px 3px 0 var(--shadow); position:relative;
+  }
+  .mascot .eye{ position:absolute; top:21px; width:7px; height:9px; background:var(--ink); border-radius:50%; }
+  .mascot .eye.l{ left:16px; } .mascot .eye.r{ right:16px; }
+  .mascot .mouth{
+    position:absolute; left:50%; bottom:13px; transform:translateX(-50%);
+    width:18px; height:9px; border:2.6px solid var(--ink);
+    border-top:none; border-radius:0 0 18px 18px;
+  }
+  .mascot .cheek{ position:absolute; top:30px; width:9px; height:6px; background:var(--coral); border-radius:50%; opacity:.65; }
+  .mascot .cheek.l{ left:9px; } .mascot .cheek.r{ right:9px; }
+  @keyframes hop{ 0%,100%{ transform:translateY(0) } 30%{ transform:translateY(-7px) } 55%{ transform:translateY(0) } }
+  .mascot.happy .face{ animation:hop .5s ease 2; }
+
+  /* ふきだし */
+  .bubble{
+    margin:0 4px 14px; padding:11px 16px;
+    font-size:16px; font-weight:700; color:var(--ink);
+    position:relative;
+  }
+  .bubble::after{
+    content:""; position:absolute; left:30px; bottom:-12px;
+    width:18px; height:18px; background:var(--milk);
+    border-right:3.5px solid var(--ink); border-bottom:3.5px solid var(--ink);
+    transform:rotate(35deg); border-radius:0 0 8px 0;
+  }
+
+  /* タブ */
+  .tabs{ display:flex; gap:8px; margin-bottom:14px; }
+  .tab{
+    flex:1; padding:12px 4px; font-size:15px; font-weight:900;
+    border:3px solid var(--ink); border-radius:16px;
+    background:var(--milk); color:var(--ink);
+    box-shadow:2px 3px 0 var(--shadow); cursor:pointer;
+    transition:transform .05s;
+  }
+  .tab .no{ font-size:13px; opacity:.85; margin-right:2px; }
+  .tab:active{ transform:translate(1px,2px); box-shadow:1px 1px 0 var(--shadow); }
+  .tab.on{ background:var(--coral); color:#fff; }
+  .tab.on.m2{ background:var(--mint); }
+  .tab.on.m3{ background:var(--soda); }
+
+  /* パネル */
+  .panel{ padding:16px 14px 18px; margin-bottom:16px; }
+  .panel .lead{
+    font-size:15px; font-weight:700; color:var(--ink-soft);
+    padding:0 4px 12px; margin-bottom:14px;
+    border-bottom:2.5px dashed var(--line);
+  }
+
+  /* 進捗バー */
+  .progress-area{ margin-bottom:18px; }
+  .progress-label{
+    display:flex; justify-content:space-between;
+    font-size:13px; font-weight:700; color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .progress-track{
+    height:14px; border-radius:20px;
+    border:2.6px solid var(--ink); background:var(--paper);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; border-radius:20px;
+    background:var(--coral);
+    transition:width .4s ease;
+  }
+
+  /* 一問カード */
+  .qcard{
+    border:3px solid var(--ink); border-radius:22px;
+    background:var(--paper); box-shadow:3px 4px 0 var(--shadow);
+    padding:20px 18px 18px; margin-bottom:14px;
+    text-align:center;
+  }
+  .qcard .qtitle{
+    font-size:13px; font-weight:700; color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .qcard .ques{
+    font-weight:900; color:var(--ink); letter-spacing:2px;
+    margin-bottom:16px; line-height:1.1;
+  }
+  .qcard .ques.num{ font-size:72px; }
+  .qcard .ques.kanji{ font-size:54px; }
+  .qcard .hint-row{
+    margin-bottom:16px;
+    font-size:14px; font-weight:700; color:var(--ink-soft);
+    border:2.4px dashed var(--mint-d); border-radius:11px;
+    background:#F4FAF6; padding:7px 12px; display:inline-block;
+  }
+  .qcard .hint-row b{ color:var(--mint-d); font-weight:900; }
+  .qcard .ans-wrap{ display:flex; justify-content:center; }
+  .qcard .ans{
+    width:240px; padding:12px 18px;
+    font-size:28px; font-weight:700; text-align:center;
+    border:2.8px solid var(--ink); border-radius:14px;
+    background:var(--milk); color:var(--ink);
+  }
+  .qcard .ans::placeholder{ color:#c9b89a; font-weight:500; font-size:18px; }
+  .qcard .ans:focus{ outline:none; box-shadow:0 0 0 3px var(--butter); }
+
+  /* 結果表示 */
+  .result{
+    display:none; margin-top:14px;
+    padding:14px 18px; border-radius:16px;
+    font-size:20px; font-weight:900; text-align:center;
+  }
+  .result.ok{ display:block; background:#EAF7EF; border:2.8px solid var(--mint-d); color:var(--mint-d); }
+  .result.ng{ display:block; background:#FDEEE9; border:2.8px solid var(--coral-d); color:var(--coral-d); }
+  .result .ans-text{ color:var(--ink); font-size:16px; margin-top:6px; }
+  .result .ans-text b{ color:var(--coral-d); font-size:20px; }
+
+  /* スコアカード（終了時） */
+  .scorecard{
+    display:none; padding:24px 18px; text-align:center;
+  }
+  .scorecard.show{ display:block; }
+  .scorecard .big{ font-size:64px; font-weight:900; color:var(--coral); margin-bottom:6px; }
+  .scorecard .label{ font-size:18px; font-weight:700; color:var(--ink-soft); }
+  .scorecard .msg{ font-size:22px; font-weight:900; margin-top:14px; color:var(--ink); }
+
+  /* ボタン */
+  .controls{ display:flex; gap:12px; }
+  .btn{
+    flex:1; padding:16px 6px; font-size:19px; font-weight:900;
+    border:3.5px solid var(--ink); border-radius:18px;
+    box-shadow:3px 5px 0 var(--shadow); cursor:pointer;
+    transition:transform .05s, box-shadow .05s;
+  }
+  .btn:active{ transform:translate(2px,4px); box-shadow:1px 1px 0 var(--shadow); }
+  .btn.check{ flex:1.6; background:var(--coral); color:#fff; }
+  .btn.check:disabled{ background:#ccc; border-color:#aaa; box-shadow:none; cursor:default; }
+  .btn.new{ background:var(--milk); color:var(--ink); }
+
+  /* 星 */
+  .stars{ position:fixed; inset:0; pointer-events:none; z-index:50; overflow:hidden; }
+  .star{
+    position:absolute; font-size:26px; will-change:transform,opacity;
+    animation:fall 1.5s ease-in forwards;
+  }
+  @keyframes fall{
+    0%{ transform:translateY(-40px) rotate(0); opacity:0 }
+    15%{ opacity:1 }
+    100%{ transform:translateY(105vh) rotate(320deg); opacity:0 }
+  }
+
+  @media(max-width:480px){
+    .qcard .ques.num{ font-size:56px; }
+    .qcard .ques.kanji{ font-size:42px; }
+    .qcard .ans{ width:190px; font-size:24px; }
+    header h1{ font-size:22px; }
+    .tab{ font-size:13px; padding:11px 2px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="wobble">
+    <div class="mascot" id="mascot">
+      <div class="face">
+        <span class="eye l"></span><span class="eye r"></span>
+        <span class="cheek l"></span><span class="cheek r"></span>
+        <span class="mouth"></span>
+      </div>
+    </div>
+    <div class="titles">
+      <h1>数の読み書き練習</h1>
+      <div class="sub">小学2年生・3けたの数</div>
+    </div>
+  </header>
+
+  <div class="bubble wobble2" id="bubble">すうじを よんで かいてみよう！</div>
+
+  <div class="tabs">
+    <button class="tab on"  data-mode="read"   onclick="setMode('read')"><span class="no">①</span>数字を読む</button>
+    <button class="tab m2"  data-mode="write"  onclick="setMode('write')"><span class="no">②</span>数字で書く</button>
+    <button class="tab m3"  data-mode="matome" onclick="setMode('matome')"><span class="no">③</span>まとめ</button>
+  </div>
+
+  <div class="panel wobble">
+    <div class="lead" id="lead">数字を漢数字で読みましょう</div>
+
+    <!-- 進捗 -->
+    <div class="progress-area">
+      <div class="progress-label">
+        <span id="prog-label">1 / 5 もん め</span>
+        <span id="score-label">⭐ 0 せいかい</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- 問題カード -->
+    <div class="qcard" id="qcard">
+      <div class="qtitle" id="qtitle"></div>
+      <div class="ques" id="ques"></div>
+      <div class="hint-row" id="hint"></div>
+      <div class="ans-wrap">
+        <input class="ans" id="ans" type="text" placeholder="" autocomplete="off">
+      </div>
+      <div class="result" id="result"></div>
+    </div>
+
+    <!-- スコアカード -->
+    <div class="scorecard wobble2" id="scorecard">
+      <div class="big" id="sc-num"></div>
+      <div class="label">/ 5 もん せいかい</div>
+      <div class="msg" id="sc-msg"></div>
+    </div>
+
+  </div><!-- /panel -->
+
+  <div class="controls">
+    <button class="btn check" id="check-btn" onclick="handleCheck()">✓ 答え合わせ</button>
+    <button class="btn new"   onclick="newProblems()">↻ 新しい問題</button>
+  </div>
+
+</div>
+<div class="stars" id="stars" aria-hidden="true"></div>
+
+<script>
+/* ===== 漢数字変換 ===== */
+const D=['','一','二','三','四','五','六','七','八','九'];
+function toKanji(n){
+  const h=Math.floor(n/100)%10, t=Math.floor(n/10)%10, o=n%10;
+  let s='';
+  if(h) s+=(h===1?'':D[h])+'百';
+  if(t) s+=(t===1?'':D[t])+'十';
+  if(o) s+=D[o];
+  return s||'〇';
+}
+function normK(s){ return (s||'').replace(/[\s　]/g,'').replace(/一(?=[十百])/g,''); }
+function toDigits(s){ return (s||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[^\d]/g,''); }
+
+/* ===== 状態 ===== */
+const N=5;
+let mode='read', qs=[], cur=0, score=0, answered=false;
+
+function randN(){ return Math.floor(Math.random()*900)+100; }
+function genQuestions(){
+  const used=new Set(); qs=[];
+  while(qs.length<N){
+    const n=randN();
+    if(used.has(n)) continue; used.add(n);
+    const type=mode==='matome'?(Math.random()<.5?'read':'write'):mode;
+    qs.push({n,type});
+  }
+}
+
+/* ===== 描画 ===== */
+function updateProgress(){
+  const total=mode==='matome'?N:N;
+  document.getElementById('prog-label').textContent=`${Math.min(cur+1,N)} / ${N} もん め`;
+  document.getElementById('score-label').textContent=`⭐ ${score} せいかい`;
+  document.getElementById('prog-fill').style.width=`${(cur/N)*100}%`;
+}
+
+function renderQuestion(){
+  const q=qs[cur];
+  const read=q.type==='read';
+
+  document.getElementById('qtitle').textContent = read ? '漢数字で読みましょう' : '数字で書きましょう';
+
+  const qEl=document.getElementById('ques');
+  if(read){ qEl.className='ques num'; qEl.textContent=q.n; }
+  else    { qEl.className='ques kanji'; qEl.textContent=toKanji(q.n); }
+
+  document.getElementById('hint').innerHTML = read ? '例：<b>三百五十</b>' : '例：<b>350</b>';
+
+  const ansEl=document.getElementById('ans');
+  ansEl.value='';
+  ansEl.readOnly=false;
+  ansEl.placeholder=read?'かんすうじで かく':'すうじで かく';
+  ansEl.inputMode=read?'text':'numeric';
+
+  document.getElementById('result').className='result';
+  document.getElementById('result').innerHTML='';
+  document.getElementById('qcard').style.display='';
+  document.getElementById('scorecard').className='scorecard';
+
+  document.getElementById('check-btn').disabled=false;
+  document.getElementById('check-btn').textContent='✓ 答え合わせ';
+
+  answered=false;
+  updateProgress();
+  setTimeout(()=>ansEl.focus(),80);
+}
+
+/* ===== 判定 ===== */
+function handleCheck(){
+  if(answered) return nextQuestion();
+
+  const q=qs[cur];
+  const val=document.getElementById('ans').value.trim();
+  if(!val){ shake(); return; }
+
+  const read=q.type==='read';
+  const ok=read ? normK(val)===normK(toKanji(q.n))
+                : toDigits(val)===String(q.n);
+
+  const res=document.getElementById('result');
+  if(ok){
+    score++;
+    res.className='result ok';
+    res.innerHTML='◯ せいかい！🎉';
+    tone('ok'); jump();
+    setBubble(['よくできました！','すごい！正解！','かんぺき！'][Math.floor(Math.random()*3)], true);
+  } else {
+    const correct=read?toKanji(q.n):q.n;
+    res.className='result ng';
+    res.innerHTML=`✕ ざんねん…<div class="ans-text">こたえは <b>${correct}</b></div>`;
+    tone('ng');
+    setBubble('おしい！つぎは がんばろう！', false);
+  }
+  document.getElementById('score-label').textContent=`⭐ ${score} せいかい`;
+  document.getElementById('ans').readOnly=true;
+
+  answered=true;
+
+  // 最後の問題なら「けっかを見る」、そうでなければ「つぎへ」
+  const isLast=(cur===N-1);
+  document.getElementById('check-btn').textContent=isLast?'📊 けっかを見る':'→ つぎへ';
+}
+
+function nextQuestion(){
+  cur++;
+  if(cur>=N){ showScore(); return; }
+  renderQuestion();
+}
+
+/* ===== スコア ===== */
+function showScore(){
+  document.getElementById('qcard').style.display='none';
+  const sc=document.getElementById('scorecard');
+  sc.className='scorecard show';
+  document.getElementById('sc-num').textContent=score;
+  const msgs=[
+    [5,'ぜんもん せいかい！かんぺき！✨'],
+    [4,'すごい！もうすこしで まんてん！'],
+    [3,'よくできました！もう一回 ちょうせん！'],
+    [0,'もう一回 いっしょに がんばろう！'],
+  ];
+  document.getElementById('sc-msg').textContent=(msgs.find(([t])=>score>=t)||msgs[3])[1];
+  document.getElementById('check-btn').disabled=true;
+  if(score===N){ burstStars(); tone('win'); setBubble('ぜんもん せいかい！すごーい！',true); }
+  else{ setBubble(`${score}もん せいかい。よくがんばりました！`,score>=3); }
+  document.getElementById('prog-fill').style.width='100%';
+  document.getElementById('prog-label').textContent=`${N} / ${N} もん め`;
+}
+
+/* ===== リセット ===== */
+function newProblems(){
+  cur=0; score=0; answered=false;
+  genQuestions();
+  renderQuestion();
+  setBubble('すうじを よんで かいてみよう！',false);
+  tone('pop');
+}
+
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.mode===m));
+  const lead=document.getElementById('lead');
+  if(m==='read')   lead.textContent='数字を漢数字で読みましょう';
+  if(m==='write')  lead.textContent='漢数字を数字で書きましょう';
+  if(m==='matome') lead.textContent='読み・書きを まとめて ちょうせん！';
+  newProblems();
+}
+
+/* ===== 演出 ===== */
+function setBubble(text,happy){
+  document.getElementById('bubble').textContent=text;
+  const m=document.getElementById('mascot');
+  m.classList.remove('happy');
+  if(happy){ void m.offsetWidth; m.classList.add('happy'); }
+}
+function jump(){
+  const m=document.getElementById('mascot');
+  m.classList.remove('happy'); void m.offsetWidth; m.classList.add('happy');
+}
+function shake(){
+  const a=document.getElementById('ans');
+  a.style.animation='none'; void a.offsetWidth;
+  a.style.animation='shake .3s ease';
+}
+const shakeCSS=document.createElement('style');
+shakeCSS.textContent='@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}';
+document.head.appendChild(shakeCSS);
+
+/* Enterキー対応 */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){ e.preventDefault(); handleCheck(); }
+});
+
+/* ===== 音 ===== */
+let actx=null;
+function ac(){ if(!actx){ try{ actx=new(window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function beep(freq,start,dur,type='sine',vol=0.18){
+  const c=ac(); if(!c) return;
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type; o.frequency.value=freq;
+  o.connect(g); g.connect(c.destination);
+  const t=c.currentTime+start;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.start(t); o.stop(t+dur+0.02);
+}
+function tone(kind){
+  const c=ac(); if(!c) return;
+  if(c.state==='suspended') c.resume();
+  if(kind==='win') [523,659,784,1047].forEach((f,i)=>beep(f,i*.10,.22,'triangle',.2));
+  else if(kind==='ok'){ beep(659,0,.14,'triangle',.2); beep(880,.10,.18,'triangle',.2); }
+  else if(kind==='ng'){ beep(330,0,.16,'square',.12); beep(247,.14,.22,'square',.12); }
+  else if(kind==='pop'){ beep(740,0,.10,'sine',.16); }
+}
+
+/* ===== 星 ===== */
+function burstStars(){
+  const box=document.getElementById('stars');
+  const marks=['⭐','🌟','✨','💫'];
+  for(let i=0;i<26;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    s.textContent=marks[i%marks.length];
+    s.style.left=Math.random()*100+'vw';
+    s.style.fontSize=(18+Math.random()*20)+'px';
+    s.style.animationDelay=(Math.random()*.5)+'s';
+    s.style.animationDuration=(1.2+Math.random()*.8)+'s';
+    box.appendChild(s);
+    setTimeout(()=>s.remove(),2300);
+  }
+}
+
+/* スタート */
+genQuestions();
+renderQuestion();
+</script>
+</body>
+</html>
